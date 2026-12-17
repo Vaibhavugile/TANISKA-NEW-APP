@@ -13,124 +13,120 @@ class CategoryCard extends StatelessWidget {
     required this.onTap,
   });
 
+  static const Color _accent = Color(0xFFD81B78);
+  static const Color _ink = Color(0xFF302630);
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedScale(
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
-        scale: isSelected ? 1.08 : 1,
-        child: Container(
-          width: 90,
-          margin: const EdgeInsets.only(right: 16),
-          child: Column(
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                width: 74,
-                height: 74,
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: isSelected
-                      ? const LinearGradient(
-                          colors: [
-                            Color(0xffD81B78),
-                            Color(0xffF5B2CF),
-                          ],
-                        )
-                      : null,
-                  color: isSelected ? null : Colors.white,
-                  boxShadow: [
-                    BoxShadow(
-                      color: isSelected
-                          ? const Color(0xffD81B78).withOpacity(.30)
-                          : Colors.black.withOpacity(.08),
-                      blurRadius: isSelected ? 24 : 14,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+    final width = MediaQuery.sizeOf(context).width;
+    final imageSize = width < 360 ? 66.0 : 72.0;
+
+    return SizedBox(
+      width: width < 360 ? 82 : 90,
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: category.title,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 3),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  width: imageSize + 8,
+                  height: imageSize + 8,
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
+                    color: isSelected ? _accent : Colors.white,
+                    border: Border.all(
+                      color: isSelected
+                          ? _accent
+                          : const Color(0xFFF0E7EC),
+                      width: isSelected ? 1.8 : 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: (isSelected ? _accent : Colors.black)
+                            .withOpacity(isSelected ? .13 : .045),
+                        blurRadius: isSelected ? 14 : 9,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: ClipOval(
                     child: category.image.isEmpty
                         ? Container(
-                            color: const Color(0xffFFF3F8),
+                            color: const Color(0xFFFFF3F8),
                             child: const Icon(
-                              Icons.apps_rounded,
-                              color: Color(0xffD81B78),
-                              size: 34,
+                              Icons.diamond_outlined,
+                              color: _accent,
+                              size: 27,
                             ),
                           )
                         : Image.network(
                             category.image,
                             fit: BoxFit.cover,
-                            loadingBuilder:
-                                (context, child, progress) {
+                            width: imageSize,
+                            height: imageSize,
+                            loadingBuilder: (context, child, progress) {
                               if (progress == null) return child;
-
-                              return const Center(
-                                child: SizedBox(
-                                  width: 22,
-                                  height: 22,
+                              return Container(
+                                color: const Color(0xFFFFF7FA),
+                                alignment: Alignment.center,
+                                child: const SizedBox(
+                                  width: 17,
+                                  height: 17,
                                   child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Color(0xffD81B78),
+                                    strokeWidth: 1.7,
+                                    color: _accent,
                                   ),
                                 ),
                               );
                             },
-                            errorBuilder:
-                                (_, __, ___) => Container(
-                              color: const Color(0xffFFF3F8),
+                            errorBuilder: (_, __, ___) => Container(
+                              color: const Color(0xFFFFF3F8),
+                              alignment: Alignment.center,
                               child: const Icon(
-                                Icons.image_not_supported,
-                                color: Color(0xffD81B78),
+                                Icons.image_not_supported_outlined,
+                                color: _accent,
+                                size: 24,
                               ),
                             ),
                           ),
                   ),
                 ),
-              ),
-
-              const SizedBox(height: 12),
-
-              AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 250),
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: isSelected
-                      ? FontWeight.w700
-                      : FontWeight.w600,
-                  color: isSelected
-                      ? const Color(0xffD81B78)
-                      : Colors.black87,
-                ),
-                child: Text(
+                const SizedBox(height: 9),
+                Text(
                   category.title,
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: isSelected ? _accent : _ink,
+                    fontSize: 11.5,
+                    height: 1.15,
+                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                    letterSpacing: .1,
+                  ),
                 ),
-              ),
-
-              const SizedBox(height: 6),
-
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                height: 4,
-                width: isSelected ? 26 : 0,
-                decoration: BoxDecoration(
-                  color: const Color(0xffD81B78),
-                  borderRadius: BorderRadius.circular(20),
+                const SizedBox(height: 6),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: isSelected ? 22 : 5,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: isSelected ? _accent : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

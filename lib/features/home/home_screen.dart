@@ -1,22 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../splash/widgets/luxury_background.dart';
-
 import '../../../models/category_model.dart';
 import '../../../models/home_product_model.dart';
-
 import '../../../services/latest_products_service.dart';
-import '../products/screens/all_products_screen.dart';
-import '../cart/screens/cart_screen.dart';
-
-import 'widgets/category_section.dart';
-import 'widgets/home_banner.dart';
-import 'widgets/latest_products_section.dart';
-import 'widgets/sticky_order_pricing_bar.dart';
-import 'widgets/price_change_celebration.dart';
-import 'widgets/premium_app_bar.dart';
-
 import '../../../services/user_role_service.dart';
+import '../products/screens/all_products_screen.dart';
+import '../splash/widgets/luxury_background.dart';
+import 'widgets/category_section.dart';
+import 'widgets/latest_products_section.dart';
+import 'widgets/price_change_celebration.dart';
+import 'widgets/sticky_order_pricing_bar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -27,26 +20,19 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late Future<List<HomeProductModel>> _latestProductsFuture;
-
-  /// Currently selected category.
   CategoryModel? _selectedCategory;
 
   @override
   void initState() {
     super.initState();
-
     _loadProducts();
     _initialize();
   }
 
   Future<void> _initialize() async {
     await UserRoleService.instance.loadUserRole();
-
     if (!mounted) return;
-
-    setState(() {
-      _loadProducts();
-    });
+    setState(_loadProducts);
   }
 
   void _loadProducts() {
@@ -56,70 +42,45 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _refresh() async {
+    setState(_loadProducts);
+    await _latestProductsFuture;
+  }
+
+  void _onCategorySelected(CategoryModel? category) {
     setState(() {
+      _selectedCategory = category;
       _loadProducts();
     });
-
-    await _latestProductsFuture;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: const Color(0xFFFFFBFD),
       body: Stack(
         children: [
           LuxuryBackground(
             child: SafeArea(
+              bottom: false,
               child: RefreshIndicator(
+                color: const Color(0xFFD81B78),
                 onRefresh: _refresh,
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(
                     parent: BouncingScrollPhysics(),
                   ),
                   slivers: [
-                    /// Premium App Bar
-                    // SliverToBoxAdapter(
-                    //   child: PremiumAppBar(
-                    //     wishlistCount: 0,
-                    //     onMenuTap: () {},
-                    //     onWishlistTap: () {},
-                    //     onCartTap: () {
-                    //       Navigator.push(
-                    //         context,
-                    //         MaterialPageRoute(
-                    //           builder: (_) => const CartScreen(),
-                    //         ),
-                    //       );
-                    //     },
-                    //   ),
-                    // ),
-                    //
-                    // const SliverToBoxAdapter(
-                    //   child: SizedBox(height: 28),
-                    // ),
-
-                    /// Categories
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: 10),
+                    ),
                     SliverToBoxAdapter(
                       child: CategorySection(
-                        onCategorySelected: (CategoryModel? category) {
-                          debugPrint(
-                            "Selected Category : ${category?.title ?? "All"}",
-                          );
-
-                          setState(() {
-                            _selectedCategory = category;
-                            _loadProducts();
-                          });
-                        },
+                        onCategorySelected: _onCategorySelected,
                       ),
                     ),
-
                     const SliverToBoxAdapter(
-                      child: SizedBox(height: 30),
+                      child: SizedBox(height: 22),
                     ),
-
-                    /// Latest Products
                     SliverToBoxAdapter(
                       child: LatestProductsSection(
                         future: _latestProductsFuture,
@@ -133,20 +94,18 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                       ),
                     ),
-
                     const SliverToBoxAdapter(
-                      child: SizedBox(height: 30),
+                      child: SizedBox(height: 18),
                     ),
                   ],
                 ),
               ),
             ),
           ),
-
-          // Shows only when a higher order-pricing slab is unlocked.
           const PriceChangeCelebration(),
         ],
       ),
+      // This is intentionally retained above the app's main bottom navigation.
       bottomNavigationBar: const StickyOrderPricingBar(),
     );
   }

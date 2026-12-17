@@ -13,282 +13,123 @@ class CategorySection extends StatefulWidget {
   });
 
   @override
-  State<CategorySection> createState() =>
-      _CategorySectionState();
+  State<CategorySection> createState() => _CategorySectionState();
 }
 
-class _CategorySectionState
-    extends State<CategorySection> {
-  final CategoryService _service =
-      CategoryService();
-
-  ///////////////////////////////////////////////////////////
-  /// SELECTED CATEGORY
-  ///////////////////////////////////////////////////////////
-
+class _CategorySectionState extends State<CategorySection> {
+  final CategoryService _service = CategoryService();
   String? selectedId;
-
-  ///////////////////////////////////////////////////////////
-  /// FIRST CATEGORY LOADED
-  ///
-  /// Prevents StreamBuilder from repeatedly selecting
-  /// the first category whenever the stream updates.
-  ///////////////////////////////////////////////////////////
-
   bool _firstCategoryLoaded = false;
+
+  static const Color _accent = Color(0xFFD81B78);
+  static const Color _ink = Color(0xFF2C252C);
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final horizontalPadding = width < 360 ? 16.0 : 20.0;
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
-        /////////////////////////////////////////////////////////
-        /// HEADER
-        /////////////////////////////////////////////////////////
-
         Padding(
-          padding:
-              const EdgeInsets.symmetric(
-            horizontal: 22,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-
               Container(
-                width: 5,
-                height: 30,
-                decoration:
-                    BoxDecoration(
-                  color:
-                      const Color(0xffD81B78),
-                  borderRadius:
-                      BorderRadius.circular(
-                    20,
-                  ),
+                width: 3,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: _accent,
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
-
-              const SizedBox(
-                width: 12,
-              ),
-
+              const SizedBox(width: 10),
               const Expanded(
                 child: Text(
-                  "Shop by Category",
+                  'Shop by Category',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 26,
-                    fontWeight:
-                        FontWeight.w800,
-                    color:
-                        Color(0xff2C2C2C),
-                    letterSpacing: -.5,
+                    color: _ink,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -.35,
                   ),
                 ),
               ),
-
-              ///////////////////////////////////////////////////
-              /// NO "VIEW ALL"
-              ///////////////////////////////////////////////////
             ],
           ),
         ),
-
-        const SizedBox(
-          height: 20,
-        ),
-
-        /////////////////////////////////////////////////////////
-        /// CATEGORIES
-        /////////////////////////////////////////////////////////
-
+        const SizedBox(height: 15),
         SizedBox(
-          height: 150,
-          child:
-              StreamBuilder<
-                  List<CategoryModel>>(
-            stream:
-                _service.getCategories(),
-
-            builder:
-                (context, snapshot) {
-
-              ///////////////////////////////////////////////////
-              /// LOADING
-              ///////////////////////////////////////////////////
-
-              if (snapshot
-                      .connectionState ==
-                  ConnectionState.waiting) {
+          height: width < 360 ? 122 : 130,
+          child: StreamBuilder<List<CategoryModel>>(
+            stream: _service.getCategories(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(
-                  child:
-                      CircularProgressIndicator(
-                    color:
-                        Color(0xffD81B78),
-                  ),
-                );
-              }
-
-              ///////////////////////////////////////////////////
-              /// ERROR
-              ///////////////////////////////////////////////////
-
-              if (snapshot.hasError) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment:
-                        MainAxisAlignment
-                            .center,
-                    children: const [
-
-                      Icon(
-                        Icons
-                            .cloud_off_rounded,
-                        size: 42,
-                        color:
-                            Color(
-                          0xffD81B78,
-                        ),
-                      ),
-
-                      SizedBox(
-                        height: 10,
-                      ),
-
-                      Text(
-                        "Unable to load categories",
-                        style:
-                            TextStyle(
-                          fontWeight:
-                              FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }
-
-              ///////////////////////////////////////////////////
-              /// DATA
-              ///////////////////////////////////////////////////
-
-              final categories =
-                  snapshot.data ?? [];
-
-              ///////////////////////////////////////////////////
-              /// EMPTY
-              ///////////////////////////////////////////////////
-
-              if (categories.isEmpty) {
-                return const Center(
-                  child: Text(
-                    "No Categories Found",
-                    style:
-                        TextStyle(
-                      fontWeight:
-                          FontWeight.bold,
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: _accent,
                     ),
                   ),
                 );
               }
 
-              ///////////////////////////////////////////////////
-              /// AUTOMATICALLY SELECT FIRST CATEGORY
-              ///////////////////////////////////////////////////
-
-              if (!_firstCategoryLoaded) {
-                _firstCategoryLoaded =
-                    true;
-
-                final firstCategory =
-                    categories.first;
-
-                selectedId =
-                    firstCategory.id;
-
-                ///////////////////////////////////////////////////
-                /// Notify parent.
-                ///
-                /// This causes AllProductsScreen to load
-                /// the first indexed category.
-                ///////////////////////////////////////////////////
-
-                WidgetsBinding.instance
-                    .addPostFrameCallback(
-                  (_) {
-                    if (!mounted) {
-                      return;
-                    }
-
-                    widget
-                        .onCategorySelected(
-                      firstCategory,
-                    );
-                  },
+              if (snapshot.hasError) {
+                return Center(
+                  child: Text(
+                    'Unable to load categories',
+                    style: TextStyle(
+                      color: Colors.grey.shade600,
+                      fontSize: 12,
+                    ),
+                  ),
                 );
               }
 
-              ///////////////////////////////////////////////////
-              /// CATEGORY LIST
-              ///////////////////////////////////////////////////
+              final categories = snapshot.data ?? const <CategoryModel>[];
+              if (categories.isEmpty) {
+                return const Center(
+                  child: Text(
+                    'No categories available',
+                    style: TextStyle(
+                      color: Color(0xFF8A8088),
+                      fontSize: 12,
+                    ),
+                  ),
+                );
+              }
 
-              return ListView.builder(
-                physics:
-                    const BouncingScrollPhysics(),
+              if (!_firstCategoryLoaded) {
+                _firstCategoryLoaded = true;
+                final firstCategory = categories.first;
+                selectedId = firstCategory.id;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) widget.onCategorySelected(firstCategory);
+                });
+              }
 
-                scrollDirection:
-                    Axis.horizontal,
-
-                padding:
-                    const EdgeInsets.symmetric(
-                  horizontal: 20,
-                ),
-
-                ///////////////////////////////////////////////////
-                /// NO +1
-                ///
-                /// Because "All" was removed.
-                ///////////////////////////////////////////////////
-
-                itemCount:
-                    categories.length,
-
-                itemBuilder:
-                    (context, index) {
-
-                  ///////////////////////////////////////////////////
-                  /// FIRST FIRESTORE CATEGORY IS INDEX 0
-                  ///////////////////////////////////////////////////
-
-                  final category =
-                      categories[index];
-
+              return ListView.separated(
+                physics: const BouncingScrollPhysics(),
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                itemCount: categories.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final category = categories[index];
                   return CategoryCard(
-                    category:
-                        category,
-
-                    isSelected:
-                        selectedId ==
-                            category.id,
-
+                    category: category,
+                    isSelected: selectedId == category.id,
                     onTap: () {
-
-                      ///////////////////////////////////////////////////
-                      /// SELECT CATEGORY
-                      ///////////////////////////////////////////////////
-
-                      setState(() {
-                        selectedId =
-                            category.id;
-                      });
-
-                      ///////////////////////////////////////////////////
-                      /// LOAD SELECTED CATEGORY
-                      ///////////////////////////////////////////////////
-
-                      widget
-                          .onCategorySelected(
-                        category,
-                      );
+                      if (selectedId == category.id) return;
+                      setState(() => selectedId = category.id);
+                      widget.onCategorySelected(category);
                     },
                   );
                 },

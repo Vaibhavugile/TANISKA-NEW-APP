@@ -106,22 +106,12 @@ class _PremiumProductCardState
   //////////////////////////////////////////////////////////////
 
   double _imageHeight(BuildContext context) {
-    final width =
-        MediaQuery.of(context).size.width;
-
-    if (width <= 350) {
-      return 112;
-    }
-
-    if (width <= 380) {
-      return 122;
-    }
-
-    if (width <= 420) {
-      return 132;
-    }
-
-    return 145;
+    final width = MediaQuery.sizeOf(context).width;
+    if (width <= 350) return 112;
+    if (width <= 390) return 118;
+    if (width <= 430) return 124;
+    if (width <= 700) return 132;
+    return 148;
   }
 
   //////////////////////////////////////////////////////////////
@@ -639,7 +629,7 @@ class _PremiumProductCardState
         color:
             stockColor.withOpacity(.09),
         borderRadius:
-            BorderRadius.circular(12),
+            BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize:
@@ -685,7 +675,7 @@ class _PremiumProductCardState
           ? SizedBox(
               key: const ValueKey("add"),
               width: double.infinity,
-              height: 36,
+              height: 34,
               child: ElevatedButton.icon(
                 onPressed: isAvailable && !_quantityUpdating
                     ? () async => _addToCart()
@@ -698,7 +688,7 @@ class _PremiumProductCardState
                   disabledForegroundColor: Colors.grey.shade600,
                   padding: EdgeInsets.zero,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
                 icon: const Icon(Icons.shopping_bag_outlined, size: 17),
@@ -710,7 +700,7 @@ class _PremiumProductCardState
             )
           : Container(
               key: const ValueKey("qty"),
-              height: 36,
+              height: 34,
               decoration: BoxDecoration(
                 color: primary,
                 borderRadius: BorderRadius.circular(12),
@@ -849,10 +839,10 @@ class _PremiumProductCardState
               BoxShadow(
                 color: Colors.black
                     .withOpacity(.045),
-                blurRadius: 16,
+                blurRadius: 13,
                 spreadRadius: 0,
                 offset:
-                    const Offset(0, 7),
+                    const Offset(0, 4),
               ),
             ],
           ),
