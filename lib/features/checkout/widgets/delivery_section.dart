@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 enum DeliveryType {
@@ -15,80 +16,72 @@ class DeliverySection extends StatelessWidget {
     required this.onChanged,
   });
 
+  static const Color primary = Color(0xffE91E63);
+  static const Color ink = Color(0xff29232B);
+  static const Color muted = Color(0xff89818A);
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xffF1E9ED)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(.05),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            color: Colors.black.withOpacity(.025),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           const Row(
             children: [
-
               Icon(
-                Icons.local_shipping_rounded,
-                color: Color(0xffE91E63),
+                Icons.local_shipping_outlined,
+                color: primary,
+                size: 20,
               ),
-
-              SizedBox(width: 10),
-
+              SizedBox(width: 9),
               Text(
-                "Delivery Method",
+                'Delivery Method',
                 style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: ink,
                 ),
               ),
             ],
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
 
           _DeliveryTile(
-            icon: Icons.local_shipping,
-            title: "Standard Delivery",
-            subtitle:
-                "Estimated: Fri, 31 Jul - Sun, 2 Aug",
-            badge: "Recommended",
+            icon: Icons.local_shipping_rounded,
+            title: 'Standard Delivery',
+            subtitle: 'Estimated: Fri, 31 Jul - Sun, 2 Aug',
+            badge: 'Recommended',
             badgeColor: Colors.green,
-            price: "FREE",
-            selected:
-                selected ==
-                    DeliveryType.standard,
-            onTap: () => onChanged(
-              DeliveryType.standard,
-            ),
+            price: 'FREE',
+            selected: selected == DeliveryType.standard,
+            onTap: () => onChanged(DeliveryType.standard),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
 
           _DeliveryTile(
-            icon: Icons.flash_on_rounded,
-            title: "Express Delivery",
-            subtitle:
-                "Estimated: Tomorrow",
-            badge: "Fastest",
+            icon: Icons.bolt_rounded,
+            title: 'Express Delivery',
+            subtitle: 'Estimated: Tomorrow',
+            badge: 'Fastest',
             badgeColor: Colors.orange,
-            price: "₹150",
-            selected:
-                selected ==
-                    DeliveryType.express,
-            onTap: () => onChanged(
-              DeliveryType.express,
-            ),
+            price: '₹150',
+            selected: selected == DeliveryType.express,
+            onTap: () => onChanged(DeliveryType.express),
           ),
         ],
       ),
@@ -117,130 +110,129 @@ class _DeliveryTile extends StatelessWidget {
     required this.onTap,
   });
 
+  static const Color primary = Color(0xffE91E63);
+  static const Color ink = Color(0xff29232B);
+  static const Color muted = Color(0xff89818A);
+
   @override
   Widget build(BuildContext context) {
-    const primary = Color(0xffE91E63);
-
-    return InkWell(
-      borderRadius:
-          BorderRadius.circular(20),
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration:
-            const Duration(milliseconds: 250),
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: selected
-              ? primary.withOpacity(.08)
-              : Colors.grey.shade50,
-          borderRadius:
-              BorderRadius.circular(20),
-          border: Border.all(
-            color: selected
-                ? primary
-                : Colors.grey.shade300,
-            width: 1.5,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 11,
+            vertical: 12,
           ),
-        ),
-        child: Row(
-          children: [
-
-            Icon(
-              selected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_off,
-              color: primary,
+          decoration: BoxDecoration(
+            color: selected
+                ? const Color(0xffFFF3F7)
+                : const Color(0xffFCFCFC),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected
+                  ? primary
+                  : const Color(0xffEAE6E9),
+              width: selected ? 1.3 : 1,
             ),
-
-            const SizedBox(width: 16),
-
-            CircleAvatar(
-              radius: 22,
-              backgroundColor:
-                  primary.withOpacity(.1),
-              child: Icon(
-                icon,
-                color: primary,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                selected
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_off,
+                color: selected ? primary : Colors.grey.shade400,
+                size: 19,
               ),
-            ),
 
-            const SizedBox(width: 16),
+              const SizedBox(width: 10),
 
-            Expanded(
-              child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                children: [
+              Container(
+                width: 37,
+                height: 37,
+                decoration: BoxDecoration(
+                  color: primary.withOpacity(.09),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(
+                  icon,
+                  color: primary,
+                  size: 20,
+                ),
+              ),
 
-                  Row(
-                    children: [
+              const SizedBox(width: 10),
 
-                      Expanded(
-                        child: Text(
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
                           title,
-                          style:
-                              const TextStyle(
-                            fontWeight:
-                                FontWeight.bold,
-                            fontSize: 17,
+                          style: const TextStyle(
+                            color: ink,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
-                      ),
-
-                      Container(
-                        padding:
-                            const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration:
-                            BoxDecoration(
-                          color: badgeColor
-                              .withOpacity(.12),
-                          borderRadius:
-                              BorderRadius.circular(
-                            20,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: badgeColor.withOpacity(.10),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            badge,
+                            style: TextStyle(
+                              color: badgeColor,
+                              fontSize: 8,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
-                        child: Text(
-                          badge,
-                          style:
-                              TextStyle(
-                            color:
-                                badgeColor,
-                            fontSize: 11,
-                            fontWeight:
-                                FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 6),
-
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      color:
-                          Colors.grey.shade600,
+                      ],
                     ),
-                  ),
-                ],
-              ),
-            ),
 
-            const SizedBox(width: 12),
+                    const SizedBox(height: 5),
 
-            Text(
-              price,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-                color: primary,
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: muted,
+                        fontSize: 11,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+
+              const SizedBox(width: 7),
+
+              Text(
+                price,
+                style: const TextStyle(
+                  color: primary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

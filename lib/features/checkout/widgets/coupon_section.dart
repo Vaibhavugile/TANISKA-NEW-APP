@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 class CouponSection extends StatelessWidget {
@@ -10,154 +11,138 @@ class CouponSection extends StatelessWidget {
     required this.onApply,
   });
 
+  static const Color primary = Color(0xffE91E63);
+
   @override
   Widget build(BuildContext context) {
-    const primary = Color(0xffE91E63);
-
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(.05),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xffF1E9ED)),
       ),
       child: Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           const Row(
             children: [
-
               Icon(
-                Icons.local_offer_rounded,
+                Icons.local_offer_outlined,
                 color: primary,
+                size: 20,
               ),
-
-              SizedBox(width: 10),
-
+              SizedBox(width: 9),
               Text(
-                "Coupons & Offers",
+                'Coupons & Offers',
                 style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xff29232B),
                 ),
               ),
             ],
           ),
 
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
 
-          InkWell(
-            borderRadius:
-                BorderRadius.circular(18),
-            onTap: onApply,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                borderRadius:
-                    BorderRadius.circular(18),
-                border: Border.all(
-                  color: Colors.grey.shade300,
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onApply,
+              borderRadius: BorderRadius.circular(13),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 11,
                 ),
-              ),
-              child: Row(
-                children: [
-
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color:
-                          primary.withOpacity(.1),
-                      borderRadius:
-                          BorderRadius.circular(
-                        14,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(
+                    color: const Color(0xffEEE8EC),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: primary.withOpacity(.09),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.sell_outlined,
+                        color: primary,
+                        size: 18,
                       ),
                     ),
-                    child: const Icon(
-                      Icons.sell_rounded,
-                      color: primary,
-                    ),
-                  ),
 
-                  const SizedBox(width: 14),
+                    const SizedBox(width: 10),
 
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
-                      children: [
-
-                        Text(
-                          appliedCoupon == null
-                              ? "Apply Coupon"
-                              : appliedCoupon!,
-                          style:
-                              const TextStyle(
-                            fontWeight:
-                                FontWeight.bold,
-                            fontSize: 16,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            appliedCoupon ?? 'Apply Coupon',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xff29232B),
+                            ),
                           ),
-                        ),
-
-                        const SizedBox(height: 4),
-
-                        Text(
-                          appliedCoupon == null
-                              ? "Tap to view available coupons"
-                              : "Coupon applied successfully",
-                          style: TextStyle(
-                            color:
-                                Colors.grey.shade600,
+                          const SizedBox(height: 3),
+                          Text(
+                            appliedCoupon == null
+                                ? 'View available offers'
+                                : 'Coupon applied successfully',
+                            style: const TextStyle(
+                              color: Color(0xff89818A),
+                              fontSize: 11,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
 
-                  const Icon(
-                    Icons.arrow_forward_ios,
-                    size: 18,
-                  ),
-                ],
+                    const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 14,
+                      color: Colors.grey,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
 
-          const SizedBox(height: 18),
+          const SizedBox(height: 11),
 
           Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.green.shade50,
-              borderRadius:
-                  BorderRadius.circular(16),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 11,
+              vertical: 10,
             ),
-            child: Row(
+            decoration: BoxDecoration(
+              color: const Color(0xffEFF9F2),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: const Row(
               children: [
-
-                const Icon(
-                  Icons.local_fire_department,
-                  color: Colors.green,
+                Icon(
+                  Icons.local_shipping_outlined,
+                  color: Color(0xff21834A),
+                  size: 17,
                 ),
-
-                const SizedBox(width: 10),
-
+                SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    "Free shipping on orders above ₹999",
+                    'Free shipping on orders above ₹999',
                     style: TextStyle(
-                      color:
-                          Colors.green.shade800,
-                      fontWeight:
-                          FontWeight.w600,
+                      color: Color(0xff21834A),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

@@ -6,6 +6,8 @@ import '../../../services/latest_products_service.dart';
 import '../../home/widgets/category_section.dart';
 import '../../home/widgets/premium_app_bar.dart';
 import '../../home/widgets/premium_product_card.dart';
+import '../../home/widgets/sticky_order_pricing_bar.dart';
+import '../../home/widgets/price_change_celebration.dart';
 import '../../cart/screens/cart_screen.dart';
 import '../../navigation/screens/main_navigation_screen.dart';
 class AllProductsScreen extends StatefulWidget {
@@ -352,7 +354,9 @@ Widget build(BuildContext context) {
   return Scaffold(
   backgroundColor: const Color(0xffFCFCFC),
 
-  body: SafeArea(
+  body: Stack(
+    children: [
+      SafeArea(
       
       child: Column(
         children: [
@@ -493,8 +497,15 @@ Widget build(BuildContext context) {
           ),
         ],
       ),
-    ),
-    bottomNavigationBar: NavigationBar(
+      ),
+      const PriceChangeCelebration(),
+    ],
+  ),
+    bottomNavigationBar: Column(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    const StickyOrderPricingBar(),
+    NavigationBar(
   selectedIndex: 2,
 
   onDestinationSelected: (index) {
@@ -548,6 +559,8 @@ Widget build(BuildContext context) {
       selectedIcon: Icon(Icons.person),
       label: "Profile",
     ),
+  ],
+),
   ],
 ),
   );

@@ -1,12 +1,11 @@
+
 import 'package:flutter/material.dart';
 
 class AddressSection extends StatelessWidget {
   final bool hasAddress;
-
   final String name;
   final String phone;
   final String address;
-
   final VoidCallback onChange;
   final VoidCallback onAdd;
 
@@ -20,114 +19,128 @@ class AddressSection extends StatelessWidget {
     required this.onAdd,
   });
 
+  static const Color primary = Color(0xffE91E63);
+  static const Color ink = Color(0xff29232B);
+  static const Color muted = Color(0xff77717A);
+
   @override
   Widget build(BuildContext context) {
-    const primary = Color(0xffE91E63);
-
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xffF1E9ED)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(.05),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            color: Colors.black.withOpacity(.025),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: hasAddress
           ? Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     Container(
-                      width: 46,
-                      height: 46,
+                      width: 38,
+                      height: 38,
                       decoration: BoxDecoration(
-                        color: primary.withOpacity(.1),
-                        borderRadius:
-                            BorderRadius.circular(14),
+                        color: primary.withOpacity(.09),
+                        borderRadius: BorderRadius.circular(11),
                       ),
                       child: const Icon(
                         Icons.home_rounded,
                         color: primary,
+                        size: 19,
                       ),
                     ),
-
-                    const SizedBox(width: 14),
-
+                    const SizedBox(width: 10),
                     const Expanded(
                       child: Text(
-                        "Delivery Address",
+                        'Delivery Address',
                         style: TextStyle(
-                          fontSize: 20,
-                          fontWeight:
-                              FontWeight.w700,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: ink,
                         ),
                       ),
                     ),
-
                     Container(
-                      padding:
-                          const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color:
-                            primary.withOpacity(.12),
-                        borderRadius:
-                            BorderRadius.circular(
-                          20,
-                        ),
+                        color: const Color(0xffFFF0F5),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Text(
-                        "Default",
+                        'Default',
                         style: TextStyle(
                           color: primary,
-                          fontWeight:
-                              FontWeight.bold,
-                          fontSize: 12,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 22),
+                const SizedBox(height: 15),
 
                 Text(
                   name,
                   style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight:
-                        FontWeight.bold,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: ink,
                   ),
                 ),
 
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
 
                 Row(
                   children: [
-                    Icon(
-                      Icons.phone,
-                      size: 16,
-                      color:
-                          Colors.grey.shade600,
+                    const Icon(
+                      Icons.phone_outlined,
+                      size: 15,
+                      color: muted,
                     ),
-
-                    const SizedBox(width: 6),
-
+                    const SizedBox(width: 7),
                     Text(
-                      "+91 $phone",
-                      style: TextStyle(
-                        color:
-                            Colors.grey.shade700,
-                        fontSize: 15,
+                      '+91 $phone',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: muted,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 8),
+
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 17,
+                      color: muted,
+                    ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        address,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: muted,
+                        ),
                       ),
                     ),
                   ],
@@ -135,67 +148,28 @@ class AddressSection extends StatelessWidget {
 
                 const SizedBox(height: 14),
 
-                Row(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.location_on,
-                      color:
-                          Colors.grey.shade500,
-                      size: 18,
-                    ),
-
-                    const SizedBox(width: 8),
-
-                    Expanded(
-                      child: Text(
-                        address,
-                        style: TextStyle(
-                          color:
-                              Colors.grey.shade700,
-                          height: 1.5,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 22),
-
                 SizedBox(
                   width: double.infinity,
+                  height: 43,
                   child: ElevatedButton.icon(
-                    style:
-                        ElevatedButton.styleFrom(
-                      elevation: 0,
-                      backgroundColor:
-                          primary,
-                      foregroundColor:
-                          Colors.white,
-                      minimumSize:
-                          const Size(
-                        double.infinity,
-                        52,
-                      ),
-                      shape:
-                          RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(
-                          16,
-                        ),
-                      ),
-                    ),
                     onPressed: onChange,
                     icon: const Icon(
-                      Icons.edit_location_alt,
+                      Icons.edit_location_alt_outlined,
+                      size: 17,
                     ),
                     label: const Text(
-                      "Change Address",
+                      'Change Address',
                       style: TextStyle(
-                        fontWeight:
-                            FontWeight.bold,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      backgroundColor: primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                   ),
@@ -204,62 +178,52 @@ class AddressSection extends StatelessWidget {
             )
           : Column(
               children: [
-                const Icon(
-                  Icons.location_off,
-                  size: 60,
-                  color: primary,
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: primary.withOpacity(.09),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(
+                    Icons.location_off_outlined,
+                    color: primary,
+                    size: 22,
+                  ),
                 ),
-
-                const SizedBox(height: 16),
-
+                const SizedBox(height: 10),
                 const Text(
-                  "No Address Selected",
+                  'No Address Selected',
                   style: TextStyle(
-                    fontSize: 18,
-                    fontWeight:
-                        FontWeight.bold,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: ink,
                   ),
                 ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  "Add a delivery address to continue.",
+                const SizedBox(height: 5),
+                const Text(
+                  'Add a delivery address to continue.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color:
-                        Colors.grey.shade600,
-                  ),
+                  style: TextStyle(fontSize: 12, color: muted),
                 ),
-
-                const SizedBox(height: 20),
-
+                const SizedBox(height: 13),
                 SizedBox(
                   width: double.infinity,
+                  height: 43,
                   child: ElevatedButton.icon(
-                    style:
-                        ElevatedButton.styleFrom(
-                      backgroundColor:
-                          primary,
-                      foregroundColor:
-                          Colors.white,
-                      minimumSize:
-                          const Size(
-                        double.infinity,
-                        52,
-                      ),
-                      shape:
-                          RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(
-                          16,
-                        ),
-                      ),
-                    ),
                     onPressed: onAdd,
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(Icons.add, size: 18),
                     label: const Text(
-                      "Add New Address",
+                      'Add New Address',
+                      style: TextStyle(fontSize: 13),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      backgroundColor: primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ),

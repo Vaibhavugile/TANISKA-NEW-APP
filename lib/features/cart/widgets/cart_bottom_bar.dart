@@ -12,146 +12,133 @@ class CartBottomBar extends StatelessWidget {
     required this.onCheckout,
   });
 
+  static const Color _primary = Color(0xFFD81B78);
+  static const Color _dark = Color(0xFF28202A);
+  static const Color _muted = Color(0xFF817780);
+
   @override
   Widget build(BuildContext context) {
-    const primary = Color(0xffE91E63);
-
     return SafeArea(
       top: false,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(
-          14,
-          10,
-          14,
-          10,
-        ),
-
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         decoration: BoxDecoration(
           color: Colors.white,
-
           borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(20),
+            top: Radius.circular(22),
           ),
-
+          border: const Border(
+            top: BorderSide(color: Color(0xFFF2E6ED)),
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(.10),
-              blurRadius: 18,
-              offset: const Offset(0, -5),
+              color: const Color(0xFF351326).withOpacity(.09),
+              blurRadius: 22,
+              offset: const Offset(0, -6),
             ),
           ],
         ),
-
         child: Row(
           children: [
-            //////////////////////////////////////////////////////
-            /// TOTAL SECTION
-            //////////////////////////////////////////////////////
-
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Row(
                     children: [
-                      Text(
-                        "$totalItems item${totalItems == 1 ? "" : "s"}",
-                        style: TextStyle(
-                          color: Colors.grey.shade600,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                      const Icon(
+                        Icons.shopping_bag_outlined,
+                        size: 13,
+                        color: _muted,
+                      ),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          '$totalItems item${totalItems == 1 ? '' : 's'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: _muted,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
-
-                      const SizedBox(width: 6),
-
                       Container(
-                        width: 4,
-                        height: 4,
+                        width: 3,
+                        height: 3,
+                        margin: const EdgeInsets.symmetric(horizontal: 7),
                         decoration: const BoxDecoration(
+                          color: Color(0xFFB9AEB5),
                           shape: BoxShape.circle,
-                          color: Colors.grey,
                         ),
                       ),
-
-                      const SizedBox(width: 6),
-
-                      Text(
-                        "Cart total",
+                      const Text(
+                        'Payable total',
                         style: TextStyle(
-                          color: Colors.grey.shade500,
-                          fontSize: 11,
+                          color: _muted,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
                   ),
-
-                  const SizedBox(height: 2),
-
-                  Text(
-                    "₹${totalPrice.toStringAsFixed(0)}",
-                    style: const TextStyle(
-                      color: primary,
-                      fontSize: 21,
-                      fontWeight: FontWeight.w900,
-                      height: 1.05,
+                  const SizedBox(height: 4),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '₹${totalPrice.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        color: _dark,
+                        fontSize: 22,
+                        height: 1,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -.5,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  const Text(
+                    'Pricing benefits applied',
+                    style: TextStyle(
+                      color: Color(0xFF168653),
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
               ),
             ),
-
-            //////////////////////////////////////////////////////
-            /// CHECKOUT BUTTON
-            //////////////////////////////////////////////////////
-
+            const SizedBox(width: 12),
             SizedBox(
-              height: 46,
-
+              height: 49,
               child: ElevatedButton(
                 onPressed: onCheckout,
-
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: primary,
+                  backgroundColor: _primary,
                   foregroundColor: Colors.white,
-
                   elevation: 0,
-
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                  ),
-
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(13),
+                    borderRadius: BorderRadius.circular(15),
                   ),
                 ),
-
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.shopping_bag_outlined,
-                      size: 19,
-                    ),
-
+                    Icon(Icons.lock_outline_rounded, size: 16),
                     SizedBox(width: 7),
-
                     Text(
-                      "Checkout",
+                      'Checkout',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 13,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-
-                    SizedBox(width: 4),
-
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 18,
-                    ),
+                    SizedBox(width: 5),
+                    Icon(Icons.arrow_forward_rounded, size: 17),
                   ],
                 ),
               ),

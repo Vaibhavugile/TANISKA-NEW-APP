@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../models/home_product_model.dart';
 import 'premium_product_card.dart';
+import 'order_pricing_promo.dart';
 import '../../products/screens/all_products_screen.dart';
 class LatestProductsSection extends StatelessWidget {
   final Future<List<HomeProductModel>> future;
@@ -218,7 +219,11 @@ class LatestProductsSection extends StatelessWidget {
                 ],
               ),
 
-              const SizedBox(height: 26),
+              const SizedBox(height: 18),
+
+              const OrderPricingPromo(),
+
+              const SizedBox(height: 8),
 
               //-------------------------------------------------------
               // GRID

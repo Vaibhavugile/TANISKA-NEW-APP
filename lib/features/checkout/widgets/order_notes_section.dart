@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 class OrderNotesSection extends StatelessWidget {
@@ -8,91 +9,90 @@ class OrderNotesSection extends StatelessWidget {
     required this.controller,
   });
 
+  static const Color primary = Color(0xffE91E63);
+
   @override
   Widget build(BuildContext context) {
-    const primary = Color(0xffE91E63);
-
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(.05),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xffF1E9ED)),
       ),
       child: Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           const Row(
             children: [
-
               Icon(
                 Icons.edit_note_rounded,
                 color: primary,
+                size: 20,
               ),
-
-              SizedBox(width: 10),
-
+              SizedBox(width: 9),
               Text(
-                "Order Notes",
+                'Order Notes',
                 style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xff29232B),
+                ),
+              ),
+              SizedBox(width: 6),
+              Text(
+                '(Optional)',
+                style: TextStyle(
+                  color: Colors.grey,
+                  fontSize: 11,
                 ),
               ),
             ],
           ),
 
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
 
-          Text(
-            "Add delivery instructions (Optional)",
+          const Text(
+            'Add delivery instructions if needed.',
             style: TextStyle(
-              color: Colors.grey,
+              color: Color(0xff89818A),
+              fontSize: 12,
             ),
           ),
 
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
 
           TextField(
             controller: controller,
-            minLines: 3,
-            maxLines: 5,
+            minLines: 2,
+            maxLines: 4,
             maxLength: 250,
+            style: const TextStyle(fontSize: 13),
             decoration: InputDecoration(
-              hintText:
-                  "Example:\n• Please call before delivery.\n• Leave at the security gate.\n• Gift wrap this order.",
+              hintText: 'Example: Please call before delivery.',
+              hintStyle: const TextStyle(
+                fontSize: 12,
+                color: Colors.grey,
+              ),
+              counterStyle: const TextStyle(fontSize: 10),
+              contentPadding: const EdgeInsets.all(12),
               filled: true,
-              fillColor: const Color(0xffF8F9FB),
+              fillColor: const Color(0xffFAF8FA),
               border: OutlineInputBorder(
-                borderRadius:
-                    BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
               ),
-              enabledBorder:
-                  OutlineInputBorder(
-                borderRadius:
-                    BorderRadius.circular(18),
-                borderSide: BorderSide(
-                  color: Colors.grey.shade300,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(
+                  color: Color(0xffEEE8EC),
                 ),
               ),
-              focusedBorder:
-                  const OutlineInputBorder(
-                borderRadius:
-                    BorderRadius.all(
-                  Radius.circular(18),
-                ),
-                borderSide: BorderSide(
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(
                   color: primary,
-                  width: 1.5,
+                  width: 1.2,
                 ),
               ),
             ),

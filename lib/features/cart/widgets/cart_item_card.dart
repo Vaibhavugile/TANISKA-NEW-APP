@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../providers/cart_provider.dart';
 import '../../../models/cart_item_model.dart';
+import '../../../providers/cart_provider.dart';
 import 'quantity_selector.dart';
 
 class CartItemCard extends StatelessWidget {
@@ -13,235 +13,160 @@ class CartItemCard extends StatelessWidget {
     required this.item,
   });
 
+  static const Color _primary = Color(0xFFD81B78);
+  static const Color _dark = Color(0xFF28202A);
+  static const Color _muted = Color(0xFF77717A);
+  static const Color _softPink = Color(0xFFFFF1F6);
+
   @override
   Widget build(BuildContext context) {
-    const primary = Color(0xFFE91E63);
-
     final cart = context.read<CartProvider>();
+    final lineTotal = item.unitPrice * item.quantity;
 
     return Container(
-      margin: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 4,
-      ),
-      padding: const EdgeInsets.all(10),
-
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: Colors.grey.shade200,
-        ),
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: const Color(0xFFF0E7EC)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(.035),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: const Color(0xFF3D1830).withOpacity(.045),
+            blurRadius: 13,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          //////////////////////////////////////////////////////
-          /// PRODUCT IMAGE
-          //////////////////////////////////////////////////////
-
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-
-            child: Image.network(
-              item.image,
-              width: 68,
-              height: 68,
-              fit: BoxFit.contain,
-
-              errorBuilder: (_, __, ___) {
-                return Container(
-                  width: 68,
-                  height: 68,
-                  color: Colors.grey.shade100,
-                  child: Icon(
-                    Icons.image_not_supported_outlined,
-                    color: Colors.grey.shade400,
-                    size: 24,
-                  ),
-                );
-              },
-            ),
-          ),
-
-          const SizedBox(width: 10),
-
-          //////////////////////////////////////////////////////
-          /// PRODUCT DETAILS
-          //////////////////////////////////////////////////////
-
+          _buildProductImage(),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                //////////////////////////////////////////////////
-                /// PRODUCT NAME
-                //////////////////////////////////////////////////
-
                 Text(
                   item.productName,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-
                   style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xff222222),
+                    color: _dark,
+                    fontSize: 13,
+                    height: 1.25,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-
-                const SizedBox(height: 3),
-
-                //////////////////////////////////////////////////
-                /// PRODUCT CODE
-                //////////////////////////////////////////////////
-
-                if (item.productCode.isNotEmpty)
+                if (item.productCode.isNotEmpty) ...[
+                  const SizedBox(height: 3),
                   Text(
-                    item.productCode,
+                    'Code: ${item.productCode}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey.shade600,
+                    style: const TextStyle(
+                      color: _muted,
+                      fontSize: 10,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-
-                //////////////////////////////////////////////////
-                /// VARIATION
-                //////////////////////////////////////////////////
-
-                if (item.hasVariation)
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      top: 4,
-                    ),
-                    child: Row(
-                      children: [
-                        if (item.color.isNotEmpty)
-                          _miniTag(
-                            item.color,
-                          ),
-
-                        if (item.color.isNotEmpty &&
-                            item.size.isNotEmpty)
-                          const SizedBox(
-                            width: 5,
-                          ),
-
-                        if (item.size.isNotEmpty)
-                          _miniTag(
-                            item.size,
-                          ),
-                      ],
-                    ),
+                ],
+                if (item.variation != null &&
+                    (item.variation!.color.isNotEmpty ||
+                        item.variation!.size.isNotEmpty)) ...[
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 5,
+                    runSpacing: 4,
+                    children: [
+                      if (item.variation?.color.isNotEmpty == true)
+                        _miniTag(
+                          icon: Icons.palette_outlined,
+                          label: item.variation!.color,
+                        ),
+                      if (item.variation?.size.isNotEmpty == true)
+                        _miniTag(
+                          icon: Icons.straighten_rounded,
+                          label: item.variation!.size,
+                        ),
+                    ],
                   ),
-
-                const SizedBox(height: 7),
-
-                //////////////////////////////////////////////////
-                /// PRICE + QUANTITY
-                //////////////////////////////////////////////////
-
+                ],
+                const SizedBox(height: 9),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      "₹${item.unitPrice.toStringAsFixed(0)}",
-
-                      style: const TextStyle(
-                        color: primary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'UNIT PRICE',
+                            style: TextStyle(
+                              color: _muted,
+                              fontSize: 8,
+                              letterSpacing: .7,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '₹${item.unitPrice.toStringAsFixed(2)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: _primary,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            'Item total  ₹${lineTotal.toStringAsFixed(2)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: _dark,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-
-                    const SizedBox(width: 10),
-
+                    const SizedBox(width: 6),
                     QuantitySelector(
                       quantity: item.quantity,
-
-                      onIncrease: () async {
-                        try {
-                          await cart.increaseQuantity(
-                            item: item,
-                          );
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  e.toString(),
-                                ),
-                              ),
-                            );
-                          }
-                        }
-                      },
-
-                      onDecrease: () async {
-                        try {
-                          await cart.decreaseQuantity(
-                            item: item,
-                          );
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  e.toString(),
-                                ),
-                              ),
-                            );
-                          }
-                        }
-                      },
+                      onIncrease: () => _changeQuantity(
+                        context: context,
+                        action: () => cart.increaseQuantity(item: item),
+                      ),
+                      onDecrease: () => _changeQuantity(
+                        context: context,
+                        action: () => cart.decreaseQuantity(item: item),
+                      ),
                     ),
                   ],
                 ),
               ],
             ),
           ),
-
-          //////////////////////////////////////////////////////
-          /// DELETE
-          //////////////////////////////////////////////////////
-
-          const SizedBox(width: 5),
-
+          const SizedBox(width: 3),
           SizedBox(
-            width: 34,
+            width: 32,
             height: 34,
-
             child: IconButton(
               padding: EdgeInsets.zero,
-
-              tooltip: "Remove",
-
-              icon: Icon(
+              tooltip: 'Remove item',
+              splashRadius: 18,
+              onPressed: () => _removeItem(context, cart),
+              icon: const Icon(
                 Icons.delete_outline_rounded,
-                color: Colors.grey.shade500,
+                color: Color(0xFF9B8F97),
                 size: 20,
               ),
-
-              onPressed: () async {
-                await cart.removeItem(
-                  item.id,
-                );
-              },
             ),
           ),
         ],
@@ -249,35 +174,110 @@ class CartItemCard extends StatelessWidget {
     );
   }
 
-  //////////////////////////////////////////////////////////////
-  /// MINI TAG
-  //////////////////////////////////////////////////////////////
-
-  static Widget _miniTag(
-    String text,
-  ) {
+  Widget _buildProductImage() {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 7,
-        vertical: 3,
-      ),
-
+      width: 76,
+      height: 84,
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: const Color(0xffFCE4EC),
-        borderRadius: BorderRadius.circular(6),
+        color: const Color(0xFFFFF9FB),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFF5EAF0)),
       ),
-
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-
-        style: const TextStyle(
-          color: Color(0xffC2185B),
-          fontSize: 9,
-          fontWeight: FontWeight.w700,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.network(
+          item.image,
+          fit: BoxFit.contain,
+          loadingBuilder: (context, child, progress) {
+            if (progress == null) return child;
+            return const Center(
+              child: SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 1.8,
+                  color: _primary,
+                ),
+              ),
+            );
+          },
+          errorBuilder: (_, __, ___) => const Center(
+            child: Icon(
+              Icons.image_not_supported_outlined,
+              color: Color(0xFFBDB5BA),
+              size: 25,
+            ),
+          ),
         ),
       ),
     );
+  }
+
+  static Widget _miniTag({
+    required IconData icon,
+    required String label,
+  }) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 110),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+      decoration: BoxDecoration(
+        color: _softPink,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 10, color: _primary),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFFC2185B),
+                fontSize: 9,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _changeQuantity({
+    required BuildContext context,
+    required Future<void> Function() action,
+  }) async {
+    try {
+      await action();
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString()),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _removeItem(
+    BuildContext context,
+    CartProvider cart,
+  ) async {
+    try {
+      await cart.removeItem(item.id);
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString()),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 }

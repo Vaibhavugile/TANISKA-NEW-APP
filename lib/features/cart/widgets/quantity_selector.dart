@@ -1,11 +1,10 @@
+
 import 'package:flutter/material.dart';
 
 class QuantitySelector extends StatelessWidget {
   final int quantity;
-
   final VoidCallback onIncrease;
   final VoidCallback onDecrease;
-
   final bool enabled;
 
   const QuantitySelector({
@@ -34,7 +33,9 @@ class QuantitySelector extends StatelessWidget {
         children: [
           _button(
             icon: Icons.remove,
-            onTap: enabled ? onDecrease : null,
+            onTap: enabled && quantity > 1
+                ? onDecrease
+                : null,
           ),
 
           Container(

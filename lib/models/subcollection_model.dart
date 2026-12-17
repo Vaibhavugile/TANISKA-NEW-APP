@@ -1,5 +1,7 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+/// Individual quantity-based price tier.
 class PriceRange {
   final int minQuantity;
   final int maxQuantity;
@@ -11,98 +13,98 @@ class PriceRange {
     required this.price,
   });
 
-  factory PriceRange.fromMap(Map<String, dynamic> map) {
+  factory PriceRange.fromMap(Map<String, dynamic> data) {
     return PriceRange(
-      minQuantity:
-          int.tryParse(map["min_quantity"]?.toString() ?? "0") ?? 0,
-      maxQuantity:
-          int.tryParse(map["max_quantity"]?.toString() ?? "0") ?? 0,
-      price:
-          double.tryParse(map["price"]?.toString() ?? "0") ?? 0,
+      minQuantity: _toInt(
+        data['min_quantity'] ?? data['minQuantity'],
+        fallback: 1,
+      ),
+      maxQuantity: _toInt(
+        data['max_quantity'] ?? data['maxQuantity'],
+        fallback: 999999,
+      ),
+      price: _toDouble(data['price']),
     );
   }
 
-  bool containsQuantity(int quantity) {
-    return quantity >= minQuantity &&
-        quantity <= maxQuantity;
+  Map<String, dynamic> toMap() {
+    return {
+      'min_quantity': minQuantity,
+      'max_quantity': maxQuantity,
+      'price': price,
+    };
+  }
+
+  static int _toInt(dynamic value, {int fallback = 0}) {
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? fallback;
+  }
+
+  static double _toDouble(dynamic value) {
+    if (value is num) return value.toDouble();
+    return double.tryParse(value?.toString() ?? '') ?? 0.0;
   }
 }
 
+/// Pricing configuration for different customer roles.
 class TieredPricing {
-  final List<PriceRange> dealer;
-  final List<PriceRange> distributor;
-  final List<PriceRange> wholesale;
-  final List<PriceRange> retail;
-  final List<PriceRange> vip;
-  final List<PriceRange> dropshipping;
+  final Map<String, List<PriceRange>> tiers;
 
   const TieredPricing({
-    required this.dealer,
-    required this.distributor,
-    required this.wholesale,
-    required this.retail,
-    required this.vip,
-    required this.dropshipping,
+    required this.tiers,
   });
 
-  factory TieredPricing.fromMap(Map<String, dynamic>? map) {
-    List<PriceRange> parse(String key) {
-      final list = map?[key] as List? ?? [];
-
-      return list
-          .map(
-            (e) => PriceRange.fromMap(
-              Map<String, dynamic>.from(e),
-            ),
-          )
-          .toList();
+  factory TieredPricing.fromMap(Map<String, dynamic>? data) {
+    if (data == null) {
+      return const TieredPricing(tiers: {});
     }
 
-    return TieredPricing(
-      dealer: parse("dealer"),
-      distributor: parse("distributor"),
-      wholesale: parse("wholesale"),
-      retail: parse("retail"),
-      vip: parse("vip"),
-      dropshipping: parse("dropshipping"),
-    );
+    final result = <String, List<PriceRange>>{};
+
+    data.forEach((role, value) {
+      if (value is List) {
+        result[role] = value
+            .whereType<Map>()
+            .map(
+              (tier) => PriceRange.fromMap(
+                Map<String, dynamic>.from(tier),
+              ),
+            )
+            .toList()
+          ..sort(
+            (a, b) => a.minQuantity.compareTo(b.minQuantity),
+          );
+      }
+    });
+
+    return TieredPricing(tiers: result);
   }
 
-  /// Returns the price list for the given user role.
   List<PriceRange> getPriceList(String role) {
-    switch (role.toLowerCase()) {
-      case "dealer":
-        return dealer;
+    return List<PriceRange>.from(tiers[role] ?? []);
+  }
 
-      case "distributor":
-        return distributor;
-
-      case "wholesale":
-        return wholesale;
-
-      case "vip":
-        return vip;
-
-      case "dropshipping":
-        return dropshipping;
-
-      case "retail":
-      default:
-        return retail;
-    }
+  Map<String, dynamic> toMap() {
+    return tiers.map(
+      (role, ranges) => MapEntry(
+        role,
+        ranges.map((range) => range.toMap()).toList(),
+      ),
+    );
   }
 }
 
+/// Subcollection model loaded from Firestore.
 class SubCollectionModel {
   final String id;
-
   final String name;
   final String description;
   final String image;
 
   final double purchaseRate;
-
-  final int showNumber;
+  final double price;
+  final double retailPrice;
+  final double salePrice;
 
   final TieredPricing pricing;
 
@@ -112,51 +114,91 @@ class SubCollectionModel {
     required this.description,
     required this.image,
     required this.purchaseRate,
-    required this.showNumber,
+    required this.price,
+    required this.retailPrice,
+    required this.salePrice,
     required this.pricing,
   });
 
   factory SubCollectionModel.fromFirestore(
-      DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>;
+    DocumentSnapshot<Map<String, dynamic>> doc,
+  ) {
+    final data = doc.data() ?? {};
 
     return SubCollectionModel(
       id: doc.id,
-      name: (data["name"] ?? "").toString(),
-      description: (data["description"] ?? "").toString(),
-      image: (data["image"] ?? "").toString(),
-      purchaseRate:
-          (data["purchaseRate"] ?? 0).toDouble(),
-      showNumber: (data["showNumber"] ?? 0) as int,
+      name: (data['name'] ?? '').toString(),
+      description: (data['description'] ?? '').toString(),
+      image: (data['image'] ?? '').toString(),
+      purchaseRate: _toDouble(
+        data['purchaseRate'] ?? data['purchasePrice'],
+      ),
+      price: _toDouble(data['price']),
+      retailPrice: _toDouble(data['retailPrice']),
+      salePrice: _toDouble(data['salePrice']),
       pricing: TieredPricing.fromMap(
-        data["tieredPricing"] as Map<String, dynamic>?,
+        data['tieredPricing'] is Map
+            ? Map<String, dynamic>.from(data['tieredPricing'])
+            : null,
       ),
     );
   }
 
-  /// Returns the correct price based on the user's role
-  /// and selected quantity.
+  /// Purchase rate.
+  double get purchaseRateValue => purchaseRate;
+
+  /// Get price for the requested role and quantity.
   double getPrice({
     required String role,
     int quantity = 1,
   }) {
-    final priceList = pricing.getPriceList(role);
+    final priceList = [...pricing.getPriceList(role)]
+      ..sort((a, b) => a.minQuantity.compareTo(b.minQuantity));
 
-    if (priceList.isEmpty) {
-      return 0;
-    }
+    if (priceList.isEmpty) return 0;
 
-    for (final range in priceList) {
-      if (range.containsQuantity(quantity)) {
-        return range.price;
+    final qty = quantity < 1 ? 1 : quantity;
+
+    PriceRange selected = priceList.first;
+
+    for (final tier in priceList) {
+      if (qty >= tier.minQuantity) {
+        selected = tier;
+      } else {
+        break;
       }
     }
 
-    // If quantity is outside defined slabs,
-    // return the last available price.
-    return priceList.last.price;
+    return selected.price;
   }
 
-  /// Returns the purchase rate.
-  double get purchasePrice => purchaseRate;
+  /// All available quantity tiers for a pricing key.
+  List<PriceRange> getPriceTiers(String role) {
+    final tiers = [...pricing.getPriceList(role)];
+
+    tiers.sort(
+      (a, b) => a.minQuantity.compareTo(b.minQuantity),
+    );
+
+    return tiers;
+  }
+
+  /// The next quantity tier after the selected quantity.
+  PriceRange? getNextPriceTier({
+    required String role,
+    required int quantity,
+  }) {
+    final tiers = getPriceTiers(role);
+
+    for (final tier in tiers) {
+      if (tier.minQuantity > quantity) return tier;
+    }
+
+    return null;
+  }
+
+  static double _toDouble(dynamic value) {
+    if (value is num) return value.toDouble();
+    return double.tryParse(value?.toString() ?? '') ?? 0.0;
+  }
 }

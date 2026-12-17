@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../models/home_product_model.dart';
 import '../../../models/variation_model.dart';
 import '../../../services/cart_service.dart';
 import '../../../services/user_role_service.dart';
 import '../../../models/cart_item_model.dart';
+import '../../../providers/cart_provider.dart';
 
 class PremiumProductCard extends StatefulWidget {
   final HomeProductModel product;
@@ -122,13 +124,107 @@ class _PremiumProductCardState
   }
 
   //////////////////////////////////////////////////////////////
-  /// PRICE
+  /// ORDER-SLAB PRODUCT PRICING
   //////////////////////////////////////////////////////////////
 
-  double get displayPrice {
+  String _tierSignature(List<dynamic> tiers) {
+    final normalized = tiers.map((tier) {
+      final minQuantity = tier.minQuantity is num
+          ? (tier.minQuantity as num).toInt()
+          : int.tryParse(tier.minQuantity.toString()) ?? 1;
+      final price = tier.price is num
+          ? (tier.price as num).toDouble()
+          : double.tryParse(tier.price.toString()) ?? 0;
+      return {'min_quantity': minQuantity, 'price': price};
+    }).toList()
+      ..sort((a, b) =>
+          (a['min_quantity'] as int).compareTo(b['min_quantity'] as int));
+
+    return normalized.map((tier) {
+      return '${tier['min_quantity']}:${(tier['price'] as double).toStringAsFixed(4)}';
+    }).join('|');
+  }
+
+  String _cartTierSignature(dynamic rawTiers) {
+    if (rawTiers is! List) return '';
+
+    final normalized = <Map<String, dynamic>>[];
+    for (final entry in rawTiers) {
+      if (entry is! Map) continue;
+      final minQuantity = entry['min_quantity'] ?? entry['minQuantity'] ?? 1;
+      final price = entry['price'];
+      normalized.add({
+        'min_quantity': minQuantity is num
+            ? minQuantity.toInt()
+            : int.tryParse(minQuantity.toString()) ?? 1,
+        'price': price is num
+            ? price.toDouble()
+            : double.tryParse(price?.toString() ?? '') ?? 0.0,
+      });
+    }
+    normalized.sort((a, b) =>
+        (a['min_quantity'] as int).compareTo(b['min_quantity'] as int));
+
+    return normalized.map((tier) {
+      return '${tier['min_quantity']}:${(tier['price'] as double).toStringAsFixed(4)}';
+    }).join('|');
+  }
+
+  int _groupQuantity(CartProvider cart, String pricingKey) {
+    final targetTiers = product.subCollection.getPriceTiers(pricingKey);
+    if (targetTiers.isEmpty) return _cartItem?.quantity ?? 1;
+
+    final targetSignature = _tierSignature(targetTiers);
+    var total = 0;
+
+    for (final item in cart.items) {
+      final signature = _cartTierSignature(
+        item.tieredPricing[pricingKey],
+      );
+      if (signature.isNotEmpty && signature == targetSignature) {
+        total += item.quantity;
+      }
+    }
+
+    return total > 0 ? total : (_cartItem?.quantity ?? 1);
+  }
+
+  CartItemModel? _matchingCartItem(CartProvider cart) {
+    final selectedKey = selectedVariation == null
+        ? ''
+        : '${selectedVariation!.color}_${selectedVariation!.size}';
+
+    for (final item in cart.items) {
+      if (item.collectionId == product.collectionId &&
+          item.productId == product.product.id &&
+          item.subCollectionId == product.subCollection.id &&
+          item.variationKey == selectedKey) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  double _priceForRole(
+    String pricingKey,
+    int quantity, {
+    String? fallbackPricingKey,
+  }) {
+    final safeQuantity = quantity < 1 ? 1 : quantity;
+    final price = product.getPrice(
+      role: pricingKey,
+      quantity: safeQuantity,
+    );
+
+    if (price > 0 ||
+        fallbackPricingKey == null ||
+        fallbackPricingKey == pricingKey) {
+      return price;
+    }
+
     return product.getPrice(
-      role: UserRoleService.instance.role,
-      quantity: _quantity,
+      role: fallbackPricingKey,
+      quantity: safeQuantity,
     );
   }
 
@@ -725,8 +821,43 @@ class _PremiumProductCardState
   Widget build(
     BuildContext context,
   ) {
-    final imageHeight =
-        _imageHeight(context);
+    final imageHeight = _imageHeight(context);
+    final cartProvider = Provider.of<CartProvider>(context);
+    final orderPricing = cartProvider.orderPricing;
+    final permanentPricingKey =
+        orderPricing?.permanentPricingKey ??
+        UserRoleService.instance.pricingKey ??
+        UserRoleService.instance.role;
+    final activePricingKey =
+        orderPricing?.activePricingKey ?? permanentPricingKey;
+    final nextSlab = orderPricing?.nextSlab;
+
+    final matchingCartItem = _matchingCartItem(cartProvider);
+    final basePrice = _priceForRole(permanentPricingKey, 1);
+    final activeGroupQuantity = _groupQuantity(
+      cartProvider,
+      activePricingKey,
+    );
+    final currentPrice = matchingCartItem?.unitPrice ??
+        _priceForRole(
+          activePricingKey,
+          activeGroupQuantity,
+          fallbackPricingKey: permanentPricingKey,
+        );
+
+    final nextGroupQuantity = nextSlab == null
+        ? 1
+        : _groupQuantity(cartProvider, nextSlab.pricingKey);
+    final nextRolePrice = nextSlab == null
+        ? null
+        : _priceForRole(
+            nextSlab.pricingKey,
+            nextGroupQuantity,
+            fallbackPricingKey: permanentPricingKey,
+          );
+    final hasCurrentSavings = basePrice > currentPrice;
+    final hasNextRoleSaving = nextRolePrice != null &&
+        nextRolePrice < currentPrice;
 
     return AnimatedScale(
       duration:
@@ -1183,15 +1314,9 @@ class _PremiumProductCardState
 
                               child:
                                   Text(
-                                displayPrice
-                                    .toStringAsFixed(
-                                  0,
-                                ),
+                                currentPrice.toStringAsFixed(2),
 
-                                key:
-                                    ValueKey(
-                                  displayPrice,
-                                ),
+                                key: ValueKey(currentPrice),
 
                                 maxLines:
                                     1,
@@ -1251,6 +1376,110 @@ class _PremiumProductCardState
                             ),
                         ],
                       ),
+
+                      if (hasCurrentSavings || (nextSlab != null && hasNextRoleSaving)) ...[
+                        const SizedBox(height: 7),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xffF5FBF7),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: const Color(0xffDCEFE2),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.verified_rounded,
+                                    color: green,
+                                    size: 12,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Expanded(
+                                    child: Text(
+                                      activePricingKey == permanentPricingKey
+                                          ? 'YOUR PRICE'
+                                          : '${activePricingKey.toUpperCase()} PRICE',
+                                      style: const TextStyle(
+                                        color: green,
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: .25,
+                                      ),
+                                    ),
+                                  ),
+                                  if (hasCurrentSavings) ...[
+                                    Text(
+                                      '₹${basePrice.toStringAsFixed(2)}',
+                                      style: const TextStyle(
+                                        color: Colors.black45,
+                                        fontSize: 8.5,
+                                        decoration: TextDecoration.lineThrough,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      'Save ₹${(basePrice - currentPrice).toStringAsFixed(2)}',
+                                      style: const TextStyle(
+                                        color: green,
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              if (nextSlab != null && hasNextRoleSaving) ...[
+                                const SizedBox(height: 5),
+                                const Divider(height: 1, color: Color(0xffDCEFE2)),
+                                const SizedBox(height: 5),
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.auto_awesome_rounded,
+                                      color: primary,
+                                      size: 12,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Text(
+                                        'Unlock ${nextSlab.label}: ₹${nextRolePrice!.toStringAsFixed(2)}/unit',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: dark,
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (orderPricing != null &&
+                                    orderPricing.amountToNextSlab > 0) ...[
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    'Add ₹${orderPricing.amountToNextSlab.toStringAsFixed(2)} more to unlock',
+                                    style: TextStyle(
+                                      color: Colors.grey.shade700,
+                                      fontSize: 8.5,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
 
                       //////////////////////////////////////////////////
                       /// VARIATION
