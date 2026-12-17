@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
+import 'package:tanishka/features/auth/screens/login_screen.dart';
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -917,85 +917,73 @@ class ProfileScreen extends StatelessWidget {
   /// SIGN OUT
   ///////////////////////////////////////////////////////////////
 
-  Future<void> _signOut(
-    BuildContext context,
-  ) async {
-    final shouldLogout =
-        await showDialog<bool>(
-      context: context,
 
-      builder: (context) {
-        return AlertDialog(
-          shape:
-              RoundedRectangleBorder(
-            borderRadius:
-                BorderRadius.circular(22),
+Future<void> _signOut(BuildContext context) async {
+  final shouldLogout = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) {
+      return AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+        ),
+        title: const Text(
+          "Sign out?",
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+        content: const Text(
+          "Are you sure you want to sign out of your account?",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext, false);
+            },
+            child: const Text("Cancel"),
           ),
-
-          title: const Text(
-            "Sign out?",
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: primary,
+              foregroundColor: Colors.white,
             ),
+            onPressed: () {
+              Navigator.pop(dialogContext, true);
+            },
+            child: const Text("Sign Out"),
           ),
+        ],
+      );
+    },
+  );
 
-          content: const Text(
-            "Are you sure you want to sign out of your account?",
-          ),
+  if (shouldLogout != true || !context.mounted) {
+    return;
+  }
 
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(
-                  context,
-                  false,
-                );
-              },
-
-              child: const Text(
-                "Cancel",
-              ),
-            ),
-
-            ElevatedButton(
-              style:
-                  ElevatedButton.styleFrom(
-                backgroundColor: primary,
-                foregroundColor:
-                    Colors.white,
-              ),
-
-              onPressed: () {
-                Navigator.pop(
-                  context,
-                  true,
-                );
-              },
-
-              child: const Text(
-                "Sign Out",
-              ),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (shouldLogout != true) {
-      return;
-    }
-
+  try {
+    // Sign out from Firebase
     await FirebaseAuth.instance.signOut();
 
-    if (!context.mounted) {
-      return;
-    }
+    if (!context.mounted) return;
 
-    // Replace this with your actual login screen
-    Navigator.of(context).popUntil(
-      (route) => route.isFirst,
+    // Clear every previous route and open LoginScreen
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => const LoginScreen(),
+      ),
+      (route) => false,
+    );
+  } catch (e) {
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("Unable to sign out: $e"),
+        backgroundColor: Colors.red,
+      ),
     );
   }
+}
+
 
   ///////////////////////////////////////////////////////////////
   /// HELPERS

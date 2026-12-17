@@ -34,6 +34,7 @@ class _PremiumProductCardState
 
   bool _liked = false;
   bool _pressed = false;
+  bool _quantityUpdating = false;
 
   int _quantity = 1;
 
@@ -274,6 +275,7 @@ class _PremiumProductCardState
   Future<void> selectVariation(
     VariationModel variation,
   ) async {
+    if (_quantityUpdating) return;
     setState(() {
       _selectedVariation = variation;
       _quantity = 1;
@@ -529,24 +531,49 @@ class _PremiumProductCardState
   /// QUANTITY
   //////////////////////////////////////////////////////////////
 
-  void increaseQuantity() {
-    if (_quantity >= displayStock) {
-      return;
-    }
+  Future<void> _changeCartQuantity(int change) async {
+    final item = _cartItem;
+    if (item == null || _quantityUpdating || change == 0) return;
 
+    final previousQuantity = _quantity;
+    final nextQuantity = previousQuantity + change;
+    if (nextQuantity < 0 || nextQuantity > displayStock) return;
+
+    // Show the new value immediately while Firestore persists it.
     setState(() {
-      _quantity++;
+      _quantityUpdating = true;
+      _quantity = nextQuantity;
+      if (nextQuantity == 0) _cartItem = null;
     });
-  }
 
-  void decreaseQuantity() {
-    if (_quantity <= 1) {
-      return;
+    try {
+      if (nextQuantity == 0) {
+        await CartService.instance.removeItem(item.id);
+      } else {
+        // Avoid the extra stock read from increaseQuantity().
+        await CartService.instance.updateQuantity(
+          item: item,
+          quantity: nextQuantity,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _quantity = previousQuantity;
+        _cartItem = item;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.red,
+          content: Text(e.toString()),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _quantityUpdating = false);
+      }
     }
-
-    setState(() {
-      _quantity--;
-    });
   }
 
   //////////////////////////////////////////////////////////////
@@ -651,158 +678,79 @@ class _PremiumProductCardState
 
   Widget buildCartControl() {
     return AnimatedSwitcher(
-      duration:
-          const Duration(milliseconds: 250),
+      duration: const Duration(milliseconds: 180),
       switchInCurve: Curves.easeOut,
       switchOutCurve: Curves.easeIn,
-
       child: _cartItem == null
           ? SizedBox(
-              key: const ValueKey(
-                "add",
-              ),
+              key: const ValueKey("add"),
               width: double.infinity,
               height: 36,
-              child:
-                  ElevatedButton.icon(
-                onPressed: isAvailable
-                    ? () async {
-                        await _addToCart();
-                      }
+              child: ElevatedButton.icon(
+                onPressed: isAvailable && !_quantityUpdating
+                    ? () async => _addToCart()
                     : null,
-                style:
-                    ElevatedButton.styleFrom(
+                style: ElevatedButton.styleFrom(
                   elevation: 0,
-                  backgroundColor:
-                      primary,
-                  foregroundColor:
-                      Colors.white,
-                  disabledBackgroundColor:
-                      Colors.grey.shade300,
-                  disabledForegroundColor:
-                      Colors.grey.shade600,
-                  padding:
-                      EdgeInsets.zero,
-                  shape:
-                      RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(
-                      12,
-                    ),
+                  backgroundColor: primary,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: Colors.grey.shade300,
+                  disabledForegroundColor: Colors.grey.shade600,
+                  padding: EdgeInsets.zero,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                icon: const Icon(
-                  Icons
-                      .shopping_bag_outlined,
-                  size: 17,
-                ),
+                icon: const Icon(Icons.shopping_bag_outlined, size: 17),
                 label: const Text(
                   "Add to Cart",
-                  style: TextStyle(
-                    fontWeight:
-                        FontWeight.bold,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                 ),
               ),
             )
-
           : Container(
-              key: const ValueKey(
-                "qty",
-              ),
+              key: const ValueKey("qty"),
               height: 36,
-              decoration:
-                  BoxDecoration(
+              decoration: BoxDecoration(
                 color: primary,
-                borderRadius:
-                    BorderRadius.circular(
-                  12,
-                ),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 children: [
                   Expanded(
                     child: IconButton(
-                      padding:
-                          EdgeInsets.zero,
-                      visualDensity:
-                          VisualDensity
-                              .compact,
-                      onPressed:
-                          _cartItem == null
-                              ? null
-                              : () async {
-                                  if (_cartItem ==
-                                      null) {
-                                    return;
-                                  }
-
-                                  await CartService
-                                      .instance
-                                      .decreaseQuantity(
-                                    item:
-                                        _cartItem!,
-                                  );
-
-                                  await _loadCartItem();
-                                },
-                      icon: const Icon(
+                      padding: EdgeInsets.zero,
+                      visualDensity: VisualDensity.compact,
+                      onPressed: _quantityUpdating
+                          ? null
+                          : () => _changeCartQuantity(-1),
+                      icon: Icon(
                         Icons.remove,
-                        color:
-                            Colors.white,
+                        color: _quantityUpdating ? Colors.white54 : Colors.white,
                         size: 17,
                       ),
                     ),
                   ),
-
                   Text(
                     "$_quantity",
-                    style:
-                        const TextStyle(
-                      color:
-                          Colors.white,
-                      fontWeight:
-                          FontWeight.bold,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),
                   ),
-
                   Expanded(
                     child: IconButton(
-                      padding:
-                          EdgeInsets.zero,
-                      visualDensity:
-                          VisualDensity
-                              .compact,
-                      onPressed:
-                          _cartItem == null ||
-                                  _quantity >=
-                                      displayStock
-                              ? null
-                              : () async {
-                                  if (_cartItem ==
-                                      null) {
-                                    return;
-                                  }
-
-                                  await CartService
-                                      .instance
-                                      .increaseQuantity(
-                                    item:
-                                        _cartItem!,
-                                  );
-
-                                  await _loadCartItem();
-                                },
+                      padding: EdgeInsets.zero,
+                      visualDensity: VisualDensity.compact,
+                      onPressed: _quantityUpdating || _quantity >= displayStock
+                          ? null
+                          : () => _changeCartQuantity(1),
                       icon: Icon(
                         Icons.add,
-                        color:
-                            _quantity >=
-                                    displayStock
-                                ? Colors
-                                    .white38
-                                : Colors.white,
+                        color: _quantityUpdating || _quantity >= displayStock
+                            ? Colors.white38
+                            : Colors.white,
                         size: 17,
                       ),
                     ),
@@ -817,7 +765,6 @@ class _PremiumProductCardState
   /// BUILD
   //////////////////////////////////////////////////////////////
 
-  @override
   Widget build(
     BuildContext context,
   ) {
